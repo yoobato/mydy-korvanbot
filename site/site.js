@@ -29,6 +29,7 @@
       const status = embed.querySelector('.telegram-widget-status');
       const retry = embed.querySelector('.widget-retry');
       const post = embed.dataset.telegramPost;
+      if (!fallback || !status || !retry) return;
       if (!/^korea_vancouver\/[1-9]\d*$/.test(post)) return;
       let frame = null;
       let timeout = null;
