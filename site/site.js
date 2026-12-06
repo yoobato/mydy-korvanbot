@@ -25,19 +25,65 @@
   }
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.telegram-embed').forEach(embed => {
-      // The official widget inserts its own iframe asynchronously.
-      const labelFrame = () => {
-        const frame = embed.querySelector('iframe');
-        if (!frame) return false;
-        frame.title = embed.dataset.frameTitle;
-        return true;
+      const fallback = embed.querySelector('.telegram-fallback');
+      const status = embed.querySelector('.telegram-widget-status');
+      const retry = embed.querySelector('.widget-retry');
+      const post = embed.dataset.telegramPost;
+      if (!/^korea_vancouver\/[1-9]\d*$/.test(post)) return;
+      let frame = null;
+      let timeout = null;
+      let ready = false;
+      let height = 0;
+      const showWidget = () => {
+        if (!ready || !height) return;
+        clearTimeout(timeout);
+        frame.classList.add('is-ready');
+        frame.removeAttribute('aria-hidden');
+        fallback.hidden = true;
+        status.hidden = true;
       };
-      if (!labelFrame()) {
-        const observer = new MutationObserver(() => {
-          if (labelFrame()) observer.disconnect();
-        });
-        observer.observe(embed, { childList: true });
-      }
+      window.addEventListener('message', event => {
+        if (!frame || event.origin !== 'https://t.me' || event.source !== frame.contentWindow) return;
+        let data;
+        try { data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data; }
+        catch { return; }
+        if (!data || typeof data !== 'object') return;
+        if (data.event === 'ready') {
+          ready = true;
+          frame.contentWindow.postMessage(JSON.stringify({ event: 'focus', has_focus: document.hasFocus() }), 'https://t.me');
+          frame.contentWindow.postMessage(JSON.stringify({ event: 'visible', frame: frame.id }), 'https://t.me');
+        }
+        if (data.event === 'resize') {
+          const value = Number(data.height);
+          if (Number.isFinite(value) && value >= 80 && value <= 6000) {
+            height = value;
+            frame.style.height = height + 'px';
+          }
+        }
+        showWidget();
+      });
+      const load = () => {
+        clearTimeout(timeout);
+        if (frame) frame.remove();
+        ready = false;
+        height = 0;
+        fallback.hidden = false;
+        status.hidden = true;
+        frame = document.createElement('iframe');
+        frame.className = 'telegram-frame';
+        frame.id = 'telegram-post-' + post.replace('/', '-');
+        frame.title = embed.dataset.frameTitle;
+        frame.src = 'https://t.me/' + post + '?embed=1&userpic=false';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.setAttribute('scrolling', 'no');
+        frame.setAttribute('aria-hidden', 'true');
+        embed.append(frame);
+        // Error pages also fire load. Wait for Telegram's initialization
+        // and sizing handshake before replacing the saved preview.
+        timeout = setTimeout(() => { status.hidden = false; }, 8000);
+      };
+      retry.addEventListener('click', load);
+      load();
     });
     document.querySelectorAll('.technical-details').forEach(details => {
       const summary = details.querySelector('summary');

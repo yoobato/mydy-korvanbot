@@ -36,9 +36,22 @@ h1 span { color: var(--green); }
 .telegram-preview { margin: 0; min-width: 0; width: 100%; }
 .preview-label { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .preview-label svg { width: 18px; height: 18px; fill: #3390ec; flex-shrink: 0; }
-.telegram-embed { width: 100%; min-width: 0; }
-.telegram-embed iframe { display: block; width: 100%; min-width: 0 !important; max-width: 100%; }
-.telegram-post { margin: 0; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 15px; }
+.telegram-embed { position: relative; width: 100%; min-width: 0; overflow: hidden; }
+.telegram-frame { display: block; position: absolute; inset: 0; visibility: hidden; pointer-events: none; width: 100%; min-width: 0; max-width: 100%; border: 0; }
+.telegram-frame.is-ready { position: static; visibility: visible; pointer-events: auto; }
+.telegram-fallback { padding: 24px; border: 1px solid #d6e4ee; border-radius: 14px; background: #fff; color: #202b31; font-size: 15px; line-height: 1.65; word-break: normal; overflow-wrap: anywhere; }
+.telegram-fallback > p { margin: 0 0 20px; }
+.telegram-fallback .fallback-date { color: #53676c; font-size: 14px; }
+.telegram-fallback h2 { margin: 0 0 20px; font-size: 17px; line-height: 1.6; letter-spacing: -.2px; }
+.telegram-fallback blockquote { margin: 0 0 12px; padding: 12px; border-left: 3px solid #3390ec; border-radius: 4px; background: #eef5fb; font-size: 14px; }
+.telegram-fallback blockquote p { margin: 0; }
+.telegram-fallback blockquote p + p { margin-top: 16px; }
+.telegram-fallback > a { display: inline-flex; align-items: center; min-height: 44px; color: #176da8; font-size: 14px; }
+.telegram-widget-status { padding: 12px 4px 0; }
+.telegram-widget-status[hidden] { display: none; }
+.telegram-widget-status p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.widget-retry { padding: 8px 0; min-height: 44px; border: 0; background: none; color: var(--green); font: inherit; font-size: 13px; text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.widget-retry:focus-visible { outline: 3px solid #247d62; outline-offset: 3px; }
 .preview-note { font-size: 12px; color: var(--muted); line-height: 1.8; margin: 12px 0 0; }
 .preview-note a { display: block; width: fit-content; min-height: 44px; padding-block: 10px; color: var(--green); }
 
